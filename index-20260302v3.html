@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Vehicle Booking">
+    <title>Company Vehicle Booking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 8px 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 14px;
+            margin-bottom: 6px;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .date-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .date-nav button {
+            background: #667eea;
+            border: none;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .date-nav button:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .date-picker {
+            padding: 6px 8px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            background: white;
+        }
+
+        .current-date {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .schedule-container {
+            margin: 8px;
+            background: white;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+            touch-action: pan-x pan-y pinch-zoom;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .schedule-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .schedule-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 4px;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-weight: 600;
+            font-size: 11px;
+            vertical-align: top;
+        }
+
+        .schedule-table th.time-col {
+            position: sticky;
+            left: 0;
+            z-index: 60;
+            min-width: 50px;
+        }
+
+        .vehicle-header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .vehicle-name {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .driver-input-container {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 5px;
+            border-radius: 4px;
+            width: 100%;
+            max-width: 100px;
+            position: relative;
+        }
+
+        .driver-label {
+            font-size: 9px;
+            color: rgba(255,255,255,0.9);
+            white-space: nowrap;
+        }
+
+        .driver-input {
+            background: white;
+            border: none;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 9px;
+            color: #333;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .driver-input:focus {
+            outline: 1px solid #ffd700;
+        }
+
+        .driver-input.date-override {
+            background: #fff3cd;
+            font-weight: bold;
+        }
+
+        .default-driver-btn {
+            position: absolute;
+            right: -18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,215,0,0.9);
+            border: none;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .default-driver-btn:hover {
+            background: #ffd700;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .schedule-table td {
+            border: 1px solid #e0e0e0;
+            padding: 0;
+            min-width: 80px;
+            height: 50px;
+            cursor: pointer;
+            vertical-align: middle;
+            transition: background 0.2s;
+            text-align: center;
+            position: relative;
+        }
+
+        .schedule-table td.time-cell {
+            background: #f5f5f5;
+            text-align: center;
+            font-weight: 600;
+            position: sticky;
+            left: 0;
+            z-index: 40;
+            color: #666;
+            font-size: 11px;
+            padding: 8px 4px;
+        }
+
+        .schedule-table td.time-cell.business-hours {
+            background: #fff3cd;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .schedule-table td.business-hours-cell {
+            background: #fffef7;
+        }
+
+        .schedule-table td:hover:not(.time-cell):not(.booked) {
+            background: #e3f2fd;
+        }
+
+        .schedule-table td.selecting {
+            background: #bbdefb !important;
+        }
+
+        .booking {
+            color: white;
+            padding: 6px 4px;
+            border-radius: 4px;
+            font-size: 10px;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            word-break: break-word;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 600;
+            gap: 3px;
+        }
+
+        .booking:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Purpose別の色設定 */
+        .booking-commuting {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+        }
+
+        .booking-business {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+        }
+
+        .booking-personal {
+            background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+        }
+
+        .booking-other {
+            background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+        }
+
+        .booking-guest {
+            background: linear-gradient(135deg, #757575 0%, #616161 100%);
+        }
+
+        .booking-purpose-badge {
+            font-size: 9px;
+            background: rgba(255,255,255,0.35);
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: bold;
+            letter-spacing: 0.3px;
+        }
+
+        .booking-user {
+            font-size: 11px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .recurring-indicator {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .add-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            font-size: 28px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            overflow-y: auto;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 30px auto;
+            padding: 20px;
+            max-width: 400px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            margin-bottom: 15px;
+            color: #667eea;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group-inline {
+            display: flex;
+            gap: 8px;
+        }
+
+        .form-group-inline .form-group {
+            flex: 1;
+        }
+
+        .recurring-section {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .recurring-section label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .recurring-section input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .recurring-section input[type="checkbox"]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .recurring-options {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .recurring-options.active {
+            display: block;
+        }
+
+        .weekday-selector {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .weekday-btn {
+            flex: 1;
+            min-width: 38px;
+            padding: 6px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .weekday-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .weekday-btn:hover {
+            border-color: #667eea;
+        }
+
+        .purpose-preview {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .purpose-color-box {
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+            flex: 1;
+            min-width: 60px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+ border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #757575;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .detail-content {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .detail-content p {
+            margin-bottom: 8px;
+            line-height: 1.6;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .detail-content strong {
+            color: #667eea;
+            display: inline-block;
+            min-width: 80px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        /* PC表示時は元のサイズを維持 */
+        @media (min-width: 769px) {
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+                margin-bottom: 15px;
+            }
+
+            .date-nav button {
+                padding: 12px 24px;
+                font-size: 18px;
+            }
+
+            .date-picker {
+                padding: 12px 15px;
+                font-size: 18px;
+            }
+
+            .current-date {
+                font-size: 20px;
+                min-width: 180px;
+            }
+
+            .schedule-container {
+                margin: 20px;
+                max-height: calc(100vh - 200px);
+            }
+
+            .schedule-table {
+                font-size: 16px;
+            }
+
+            .schedule-table th {
+                padding: 15px 10px;
+                font-size: 18px;
+            }
+
+            .schedule-table th.time-col {
+                min-width: 100px;
+            }
+
+            .vehicle-name {
+                font-size: 18px;
+            }
+
+            .driver-input-container {
+                padding: 6px 10px;
+                gap: 5px;
+                max-width: 200px;
+            }
+
+            .driver-label {
+                font-size: 13px;
+            }
+
+            .driver-input {
+                padding: 4px 8px;
+                font-size: 14px;
+            }
+
+            .default-driver-btn {
+                right: -25px;
+                width: 20px;
+                height: 20px;
+                font-size: 12px;
+            }
+
+            .schedule-table td {
+                min-width: 150px;
+                height: 80px;
+            }
+
+            .schedule-table td.time-cell {
+                font-size: 18px;
+                padding: 15px;
+            }
+
+            .booking {
+                padding: 15px 12px;
+                font-size: 18px;
+                line-height: 1.6;
+                gap: 6px;
+            }
+
+            .booking-purpose-badge {
+                font-size: 14px;
+                padding: 4px 12px;
+                border-radius: 12px;
+            }
+
+            .booking-user {
+                font-size: 19px;
+            }
+
+            .recurring-indicator {
+                top: 4px;
+                right: 4px;
+                width: 22px;
+                height: 22px;
+                font-size: 14px;
+            }
+
+            .add-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 36px;
+                bottom: 30px;
+                right: 30px;
+            }
+
+            .modal-content {
+                margin: 50px auto;
+                padding: 30px;
+                max-width: 450px;
+            }
+
+            .modal h2 {
+                font-size: 24px;
+                margin-bottom: 25px;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            .form-group label {
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+
+            .form-group select,
+            .form-group input {
+                padding: 14px;
+                font-size: 18px;
+            }
+
+            .recurring-section {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+
+            .recurring-section label {
+                margin-bottom: 15px;
+            }
+
+            .weekday-btn {
+                min-width: 45px;
+                padding: 8px;
+                font-size: 14px;
+            }
+
+            .purpose-color-box {
+                padding: 8px 15px;
+                font-size: 13px;
+                min-width: 80px;
+            }
+
+            .btn-group {
+                margin-top: 25px;
+            }
+
+            .btn {
+                padding: 16px;
+                font-size: 18px;
+            }
+
+            .detail-content {
+                padding: 20px;
+            }
+
+            .detail-content p {
+                font-size: 16px;
+                margin-bottom: 12px;
+            }
+
+            .detail-content strong {
+                min-width: 120px;
+            }
+
+            .loading {
+                padding: 40px;
+                font-size: 20px;
+            }
+        }
+
+        /* モバイル表示の最適化 */
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 70px;
+            }
+
+            .schedule-container {
+                border-radius: 8px;
+            }
+
+            .weekday-btn {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚗 Company Vehicle Booking System</h1>
+        <div class="date-nav">
+            <button onclick="changeDate(-1)">← Prev</button>
+            <button onclick="goToToday()">Today</button>
+            <input type="date" class="date-picker" id="datePicker" onchange="jumpToDate()">
+            <span class="current-date" id="currentDate"></span>
+            <button onclick="changeDate(1)">Next →</button>
+        </div>
+    </div>
+
+    <div class="schedule-container" id="scheduleContainer">
+        <table class="schedule-table" id="scheduleTable">
+            <thead>
+                <tr>
+                    <th class="time-col">Time</th>
+                    <th>
+                        <div class="vehicle-header">
+                            <div class="vehicle-name">ZENIX</div>
+                            <div class="driver-input-container">
+                                <span class="driver-label">Driver:</span>
+                                <input type="text" class="driver-input" data-vehicle="ZENIX" placeholder="Name">
+                                <button class="default-driver-btn" data-vehicle="ZENIX" title="Set as default" onclick="setDefaultDriver('ZENIX')">🔒</button>
+                            </div>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="vehicle-header">
+                            <div class="vehicle-name">ERTIGA</div>
+                            <div class="driver-input-container">
+                                <span class="driver-label">Driver:</span>
+                                <input type="text" class="driver-input" data-vehicle="ERTIGA" placeholder="Name">
+                                <button class="default-driver-btn" data-vehicle="ERTIGA" title="Set as default" onclick="setDefaultDriver('ERTIGA')">🔒</button>
+                            </div>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="vehicle-header">
+                            <div class="vehicle-name">HI-ACE1</div>
+                            <div class="driver-input-container">
+                                <span class="driver-label">Driver:</span>
+                                <input type="text" class="driver-input" data-vehicle="HI-ACE1" placeholder="Name">
+                                <button class="default-driver-btn" data-vehicle="HI-ACE1" title="Set as default" onclick="setDefaultDriver('HI-ACE1')">🔒</button>
+                            </div>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="vehicle-header">
+                            <div class="vehicle-name">HI-ACE2</div>
+                            <div class="driver-input-container">
+                                <span class="driver-label">Driver:</span>
+                                <input type="text" class="driver-input" data-vehicle="HI-ACE2" placeholder="Name">
+                                <button class="default-driver-btn" data-vehicle="HI-ACE2" title="Set as default" onclick="setDefaultDriver('HI-ACE2')">🔒</button>
+                            </div>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="vehicle-header">
+                            <div class="vehicle-name">AVANZA</div>
+                            <div class="driver-input-container">
+                                <span class="driver-label">Driver:</span>
+                                <input type="text" class="driver-input" data-vehicle="AVANZA" placeholder="Name">
+                                <button class="default-driver-btn" data-vehicle="AVANZA" title="Set as default" onclick="setDefaultDriver('AVANZA')">🔒</button>
+                            </div>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="vehicle-header">
+                            <div class="vehicle-name">EMAX7</div>
+                            <div class="driver-input-container">
+                                <span class="driver-label">Driver:</span>
+                                <input type="text" class="driver-input" data-vehicle="EMAX7" placeholder="Name">
+                                <button class="default-driver-btn" data-vehicle="EMAX7" title="Set as default" onclick="setDefaultDriver('EMAX7')">🔒</button>
+                            </div>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="scheduleBody">
+                <tr><td colspan="7" class="loading">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <button class="add-btn" onclick="openAddModal()" title="New Booking">+</button>
+
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">New Booking</h2>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="bookingDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Vehicle</label>
+                    <select id="bookingCar" required>
+                        <option value="ZENIX">ZENIX</option>
+                        <option value="ERTIGA">ERTIGA</option>
+                        <option value="HI-ACE1">HI-ACE1</option>
+                        <option value="HI-ACE2">HI-ACE2</option>
+                        <option value="AVANZA">AVANZA</option>
+                        <option value="EMAX7">EMAX7</option>
+                    </select>
+                </div>
+                <div class="form-group-inline">
+                    <div class="form-group">
+                        <label>Start Time</label>
+                        <select id="bookingStartTime" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>End Time</label>
+                        <select id="bookingEndTime" required></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Purpose</label>
+                    <select id="bookingPurpose" required onchange="updatePurposePreview()">
+                        <option value="Commuting">🚗 Commuting</option>
+                        <option value="Business">💼 Business</option>
+                        <option value="Personal">👤 Personal</option>
+                        <option value="Guest">🤝 Guest</option>
+                        <option value="Other">📋 Other</option>
+                    </select>
+                    <div class="purpose-preview">
+                        <div class="purpose-color-box booking-commuting">Commuting</div>
+                        <div class="purpose-color-box booking-business">Business</div>
+                        <div class="purpose-color-box booking-personal">Personal</div>
+                        <div class="purpose-color-box booking-guest">Guest</div>
+                        <div class="purpose-color-box booking-other">Other</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>User Name</label>
+                    <input type="text" id="bookingUser" placeholder="e.g. Sato" required>
+                </div>
+
+                <div class="recurring-section">
+                    <label>
+                        <input type="checkbox" id="recurringCheckbox" onchange="toggleRecurring()">
+                        <span>🔄 Repeat this booking</span>
+                    </label>
+                    <div id="recurringOptions" class="recurring-options">
+                        <div class="form-group">
+                            <label>Repeat on:</label>
+                            <div class="weekday-selector">
+                                <button type="button" class="weekday-btn" data-day="0" onclick="toggleWeekday(0)">Sun</button>
+                                <button type="button" class="weekday-btn" data-day="1" onclick="toggleWeekday(1)">Mon</button>
+                                <button type="button" class="weekday-btn" data-day="2" onclick="toggleWeekday(2)">Tue</button>
+                                <button type="button" class="weekday-btn" data-day="3" onclick="toggleWeekday(3)">Wed</button>
+                                <button type="button" class="weekday-btn" data-day="4" onclick="toggleWeekday(4)">Thu</button>
+                                <button type="button" class="weekday-btn" data-day="5" onclick="toggleWeekday(5)">Fri</button>
+                                <button type="button" class="weekday-btn" data-day="6" onclick="toggleWeekday(6)">Sat</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date" id="recurringEndDate">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveBooking()">Save</button>
+                </div>
+                <input type="hidden" id="bookingId">
+                <input type="hidden" id="isEditMode" value="false">
+            </form>
+        </div>
+    </div>
+<div class="modal" id="detailModal">
+        <div class="modal-content">
+            <h2>Booking Details</h2>
+            <div id="detailContent" class="detail-content"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="closeDetailModal()">Close</button>
+                <button class="btn btn-primary" onclick="editBooking()">Edit</button>
+                <button class="btn btn-danger" onclick="deleteBooking()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, set, onValue, remove, push, get } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGZY_DnFbZ4b57uotihaZ1t_pOpjWVXvk",
+            authDomain: "vehicle-booking-system-69bf3.firebaseapp.com",
+            databaseURL: "https://vehicle-booking-system-69bf3-default-rtdb.firebaseio.com",
+            projectId: "vehicle-booking-system-69bf3",
+            storageBucket: "vehicle-booking-system-69bf3.firebasestorage.app",
+            messagingSenderId: "268523976861",
+            appId: "1:268523976861:web:85c6a5cacfe951a1f33c74",
+            measurementId: "G-MJ05JJ2WNB"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        const vehicles = ['ZENIX', 'ERTIGA', 'HI-ACE1', 'HI-ACE2', 'AVANZA', 'EMAX7'];
+        let currentDate = new Date();
+        let currentBooking = null;
+        let allBookings = {};
+        let defaultDrivers = {};
+        let driverOverrides = {};
+        let selectedWeekdays = [];
+        
+        let isDragging = false;
+        let dragStartCell = null;
+        let dragStartVehicle = null;
+        let selectedCells = [];
+
+        function generateDisplayTimeSlots() {
+            const slots = [];
+            for (let hour = 0; hour < 24; hour++) {
+                const time = `${String(hour).padStart(2, '0')}:00`;
+                slots.push(time);
+            }
+            return slots;
+        }
+
+        function generateInputTimeSlots() {
+            const slots = [];
+            for (let hour = 0; hour < 24; hour++) {
+                for (let minute = 0; minute < 60; minute += 15) {
+                    const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+                    slots.push(time);
+                }
+            }
+            return slots;
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function updateDateDisplay() {
+            const dateStr = currentDate.toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+            document.getElementById('currentDate').textContent = dateStr;
+            document.getElementById('datePicker').value = formatDate(currentDate);
+            updateDriverInputs();
+        }
+
+        window.changeDate = function(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            updateDateDisplay();
+            renderSchedule();
+        };
+
+        window.goToToday = function() {
+            currentDate = new Date();
+            updateDateDisplay();
+            renderSchedule();
+        };
+
+        window.jumpToDate = function() {
+            const selectedDate = document.getElementById('datePicker').value;
+            if (selectedDate) {
+                currentDate = new Date(selectedDate + 'T00:00:00');
+                updateDateDisplay();
+                renderSchedule();
+            }
+        };
+
+        function isBusinessHours(time) {
+            const hour = parseInt(time.split(':')[0]);
+            return hour >= 8 && hour < 18;
+        }
+
+        function timeToMinutes(time) {
+            const [hour, minute] = time.split(':').map(Number);
+            return hour * 60 + minute;
+        }
+
+        function scrollTo8AM() {
+            setTimeout(() => {
+                const container = document.getElementById('scheduleContainer');
+                const timeSlots = generateDisplayTimeSlots();
+                const index8AM = timeSlots.indexOf('08:00');
+                
+                if (index8AM !== -1) {
+                    const rowHeight = window.innerWidth <= 768 ? 50 : 80;
+                    const scrollPosition = (index8AM * rowHeight);
+                    container.scrollTop = scrollPosition;
+                }
+            }, 100);
+        }
+
+        // ドライバー名管理
+        function getDriverName(vehicle, date) {
+            const dateKey = formatDate(date);
+            if (driverOverrides[dateKey] && driverOverrides[dateKey][vehicle]) {
+                return driverOverrides[dateKey][vehicle];
+            }
+            return defaultDrivers[vehicle] || '';
+        }
+
+        function saveDriverName(vehicle, name, isDefault = false) {
+            if (isDefault) {
+                const driverRef = ref(database, `drivers/${vehicle}`);
+                set(driverRef, name).catch((error) => {
+                    console.error('Error saving default driver:', error);
+                });
+            } else {
+                const dateKey = formatDate(currentDate);
+                const overrideRef = ref(database, `driverOverrides/${dateKey}/${vehicle}`);
+                set(overrideRef, name).catch((error) => {
+                    console.error('Error saving driver override:', error);
+                });
+            }
+        }
+
+        window.setDefaultDriver = function(vehicle) {
+            const input = document.querySelector(`.driver-input[data-vehicle="${vehicle}"]`);
+            const name = input.value.trim();
+            
+            if (!name) {
+                alert('Please enter a driver name first');
+                return;
+            }
+
+            if (confirm(`Set "${name}" as the default driver for ${vehicle}?`)) {
+                saveDriverName(vehicle, name, true);
+                alert('Default driver saved!');
+                updateDriverInputs();
+            }
+        };
+
+        function loadDefaultDrivers() {
+            const driversRef = ref(database, 'drivers');
+            onValue(driversRef, (snapshot) => {
+                defaultDrivers = snapshot.val() || {};
+                updateDriverInputs();
+            });
+        }
+
+        function loadDriverOverrides() {
+            const overridesRef = ref(database, 'driverOverrides');
+            onValue(overridesRef, (snapshot) => {
+                driverOverrides = snapshot.val() || {};
+                updateDriverInputs();
+            });
+        }
+
+        function updateDriverInputs() {
+            const dateKey = formatDate(currentDate);
+            vehicles.forEach(vehicle => {
+                const input = document.querySelector(`.driver-input[data-vehicle="${vehicle}"]`);
+                if (input) {
+                    const driverName = getDriverName(vehicle, currentDate);
+                    input.value = driverName;
+                    
+                    if (driverOverrides[dateKey] && driverOverrides[dateKey][vehicle]) {
+                        input.classList.add('date-override');
+                    } else {
+                        input.classList.remove('date-override');
+                    }
+                }
+            });
+        }
+
+        function setupDriverInputs() {
+            vehicles.forEach(vehicle => {
+                const input = document.querySelector(`.driver-input[data-vehicle="${vehicle}"]`);
+                if (input) {
+                    input.addEventListener('blur', function() {
+                        const name = this.value.trim();
+                        saveDriverName(vehicle, name, false);
+                    });
+                    
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            this.blur();
+                        }
+                    });
+                }
+            });
+        }
+
+        // 繰り返し機能
+        window.toggleRecurring = function() {
+            const checkbox = document.getElementById('recurringCheckbox');
+            const options = document.getElementById('recurringOptions');
+            
+            if (checkbox.checked) {
+                options.classList.add('active');
+                const startDate = document.getElementById('bookingDate').value;
+                if (startDate) {
+                    const date = new Date(startDate + 'T00:00:00');
+                    toggleWeekday(date.getDay());
+                }
+            } else {
+                options.classList.remove('active');
+                selectedWeekdays = [];
+                document.querySelectorAll('.weekday-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+            }
+        };
+
+        window.toggleWeekday = function(day) {
+            const btn = document.querySelector(`.weekday-btn[data-day="${day}"]`);
+            const index = selectedWeekdays.indexOf(day);
+            
+            if (index > -1) {
+                selectedWeekdays.splice(index, 1);
+                btn.classList.remove('selected');
+            } else {
+                selectedWeekdays.push(day);
+                btn.classList.add('selected');
+            }
+        };
+
+        window.updatePurposePreview = function() {
+            // 視覚的フィードバックのための関数（必要に応じて拡張）
+        };
+
+        function renderSchedule() {
+            const tbody = document.getElementById('scheduleBody');
+            const timeSlots = generateDisplayTimeSlots();
+            const dateKey = formatDate(currentDate);
+            const dayBookings = allBookings[dateKey] || {};
+
+            tbody.innerHTML = '';
+
+            const occupiedSlots = {};
+            vehicles.forEach(vehicle => {
+                occupiedSlots[vehicle] = {};
+            });
+
+            const bookingsByVehicle = {};
+            vehicles.forEach(vehicle => {
+                bookingsByVehicle[vehicle] = [];
+            });
+
+            for (const bookingId in dayBookings) {
+                const booking = dayBookings[bookingId];
+                bookingsByVehicle[booking.car].push({ ...booking, id: bookingId });
+            }
+
+            timeSlots.forEach((time, timeIndex) => {
+                const row = document.createElement('tr');
+                const timeCell = document.createElement('td');
+                timeCell.className = 'time-cell';
+                timeCell.textContent = time;
+                
+                if (isBusinessHours(time)) {
+                    timeCell.classList.add('business-hours');
+                }
+                
+                row.appendChild(timeCell);
+
+                vehicles.forEach((vehicle) => {
+                    if (occupiedSlots[vehicle][time]) {
+                        return;
+                    }
+
+                    const cell = document.createElement('td');
+                    cell.dataset.time = time;
+                    cell.dataset.vehicle = vehicle;
+                    
+                    if (isBusinessHours(time)) {
+                        cell.classList.add('business-hours-cell');
+                    }
+
+                    let hasBooking = false;
+
+                    for (const booking of bookingsByVehicle[vehicle]) {
+                        if (booking.startTime === time) {
+                            hasBooking = true;
+                            
+                            const startMinutes = timeToMinutes(booking.startTime);
+                            const endMinutes = timeToMinutes(booking.endTime);
+                            const durationHours = Math.ceil((endMinutes - startMinutes) / 60);
+                            
+                            cell.rowSpan = durationHours;
+                            
+                            for (let i = 0; i < durationHours; i++) {
+                                const occupiedTime = timeSlots[timeIndex + i];
+                                if (occupiedTime) {
+                                    occupiedSlots[vehicle][occupiedTime] = true;
+                                }
+                            }
+                            
+                            const bookingDiv = document.createElement('div');
+                            bookingDiv.className = `booking booking-${booking.purpose.toLowerCase()}`;
+                            
+                            // 繰り返し予約の表示
+                            if (booking.isRecurring) {
+                                const indicator = document.createElement('div');
+                                indicator.className = 'recurring-indicator';
+                                indicator.textContent = '🔄';
+                                indicator.title = 'Recurring booking';
+                                bookingDiv.appendChild(indicator);
+                            }
+                            
+                            const purposeBadge = document.createElement('div');
+                            purposeBadge.className = 'booking-purpose-badge';
+                            purposeBadge.textContent = booking.purpose;
+                            bookingDiv.appendChild(purposeBadge);
+                            
+                            const userName = document.createElement('div');
+                            userName.className = 'booking-user';
+                            userName.textContent = booking.user;
+                            bookingDiv.appendChild(userName);
+                            
+                            bookingDiv.onclick = () => showBookingDetail(dateKey, booking.id);
+                            cell.appendChild(bookingDiv);
+                            cell.classList.add('booked');
+                            break;
+                        }
+                    }
+
+                    if (!hasBooking) {
+                        cell.addEventListener('mousedown', handleDragStart);
+                        cell.addEventListener('mouseenter', handleDragMove);
+                        cell.addEventListener('mouseup', handleDragEnd);
+                    }
+
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            });
+
+            scrollTo8AM();
+        }
+
+        function handleDragStart(e) {
+            if (e.target.classList.contains('booked')) return;
+            
+            isDragging = true;
+            dragStartCell = e.target;
+            dragStartVehicle = e.target.dataset.vehicle;
+            selectedCells = [e.target];
+            e.target.classList.add('selecting');
+            
+            e.preventDefault();
+        }
+
+        function handleDragMove(e) {
+            if (!isDragging) return;
+            if (e.target.dataset.vehicle !== dragStartVehicle) return;
+            if (e.target.classList.contains('booked')) return;
+            
+            if (!selectedCells.includes(e.target)) {
+                selectedCells.push(e.target);
+                e.target.classList.add('selecting');
+            }
+        }
+
+        function handleDragEnd(e) {
+            if (!isDragging) return;
+            
+            isDragging = false;
+            
+            if (selectedCells.length > 0) {
+                const times = selectedCells.map(cell => cell.dataset.time).sort();
+                const startTime = times[0];
+                const endHour = parseInt(times[times.length - 1].split(':')[0]) + 1;
+                const endTime = `${String(endHour).padStart(2, '0')}:00`;
+                
+                openAddModalWithData(formatDate(currentDate), dragStartVehicle, startTime, endTime);
+            }
+            
+            selectedCells.forEach(cell => cell.classList.remove('selecting'));
+            selectedCells = [];
+            dragStartCell = null;
+            dragStartVehicle = null;
+        }
+
+        document.addEventListener('mouseup', handleDragEnd);
+
+        function populateTimeOptions() {
+            const timeSlots = generateInputTimeSlots();
+            const startSelect = document.getElementById('bookingStartTime');
+            const endSelect = document.getElementById('bookingEndTime');
+
+            startSelect.innerHTML = '';
+            endSelect.innerHTML = '';
+
+            timeSlots.forEach(time => {
+                const option1 = document.createElement('option');
+                option1.value = time;
+                option1.textContent = time;
+                startSelect.appendChild(option1);
+ const option2 = document.createElement('option');
+                option2.value = time;
+                option2.textContent = time;
+                endSelect.appendChild(option2);
+            });
+        }
+
+        window.openAddModal = function() {
+            document.getElementById('modalTitle').textContent = 'New Booking';
+            document.getElementById('bookingForm').reset();
+            document.getElementById('bookingId').value = '';
+            document.getElementById('isEditMode').value = 'false';
+            document.getElementById('bookingDate').value = formatDate(currentDate);
+            populateTimeOptions();
+            selectedWeekdays = [];
+            document.querySelectorAll('.weekday-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.getElementById('recurringOptions').classList.remove('active');
+            
+            const recurringCheckbox = document.getElementById('recurringCheckbox');
+            recurringCheckbox.disabled = false;
+            recurringCheckbox.checked = false;
+            
+            document.getElementById('bookingModal').style.display = 'block';
+        };
+
+        window.openAddModalWithData = function(date, car, startTime, endTime = null) {
+            openAddModal();
+            document.getElementById('bookingDate').value = date;
+            document.getElementById('bookingCar').value = car;
+            document.getElementById('bookingStartTime').value = startTime;
+            
+            if (endTime) {
+                document.getElementById('bookingEndTime').value = endTime;
+            } else {
+                const timeSlots = generateInputTimeSlots();
+                const currentIndex = timeSlots.indexOf(startTime);
+                if (currentIndex < timeSlots.length - 4) {
+                    document.getElementById('bookingEndTime').value = timeSlots[currentIndex + 4];
+                }
+            }
+        };
+
+        window.closeModal = function() {
+            document.getElementById('bookingModal').style.display = 'none';
+            const recurringCheckbox = document.getElementById('recurringCheckbox');
+            recurringCheckbox.disabled = false;
+        };
+
+        window.closeDetailModal = function() {
+            document.getElementById('detailModal').style.display = 'none';
+            currentBooking = null;
+        };
+
+        function getDatesInRange(startDate, endDate, weekdays) {
+            const dates = [];
+            const current = new Date(startDate + 'T00:00:00');
+            const end = new Date(endDate + 'T00:00:00');
+            
+            while (current <= end) {
+                if (weekdays.includes(current.getDay())) {
+                    dates.push(formatDate(current));
+                }
+                current.setDate(current.getDate() + 1);
+            }
+            
+            return dates;
+        }
+
+        window.saveBooking = async function() {
+            const date = document.getElementById('bookingDate').value;
+            const car = document.getElementById('bookingCar').value;
+            const startTime = document.getElementById('bookingStartTime').value;
+            const endTime = document.getElementById('bookingEndTime').value;
+            const purpose = document.getElementById('bookingPurpose').value;
+            const user = document.getElementById('bookingUser').value.trim();
+            const bookingId = document.getElementById('bookingId').value;
+            const isEditMode = document.getElementById('isEditMode').value === 'true';
+            const isRecurring = document.getElementById('recurringCheckbox').checked;
+
+            if (!date || !car || !startTime || !endTime || !purpose || !user) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (startTime >= endTime) {
+                alert('End time must be after start time');
+                return;
+            }
+
+            const booking = {
+                car,
+                startTime,
+                endTime,
+                purpose,
+                user,
+                timestamp: Date.now()
+            };
+
+            try {
+                if (isEditMode) {
+                    const bookingRef = ref(database, `bookings/${date}/${bookingId}`);
+                    await set(bookingRef, { ...booking, date });
+                    closeModal();
+                    alert('Booking updated successfully!');
+                } else if (isRecurring && selectedWeekdays.length > 0) {
+                    const endDate = document.getElementById('recurringEndDate').value;
+                    if (!endDate) {
+                        alert('Please select an end date for recurring bookings');
+                        return;
+                    }
+
+                    const dates = getDatesInRange(date, endDate, selectedWeekdays);
+                    
+                    if (dates.length === 0) {
+                        alert('No dates match the selected weekdays');
+                        return;
+                    }
+
+                    if (!confirm(`This will create ${dates.length} bookings. Continue?`)) {
+                        return;
+                    }
+
+                    booking.isRecurring = true;
+                    booking.recurringDays = selectedWeekdays;
+                    booking.recurringEndDate = endDate;
+
+                    for (const targetDate of dates) {
+                        const newBookingRef = push(ref(database, `bookings/${targetDate}`));
+                        await set(newBookingRef, { ...booking, date: targetDate });
+                    }
+
+                    closeModal();
+                    alert(`${dates.length} recurring bookings created successfully!`);
+                } else {
+                    const newBookingRef = push(ref(database, `bookings/${date}`));
+                    await set(newBookingRef, { ...booking, date });
+                    closeModal();
+                    alert('Booking created successfully!');
+                }
+            } catch (error) {
+                alert('Error saving booking: ' + error.message);
+            }
+        };
+
+        window.showBookingDetail = function(date, bookingId) {
+            const booking = allBookings[date][bookingId];
+            currentBooking = { date, bookingId, ...booking };
+
+            const recurringInfo = booking.isRecurring 
+                ? `<p><strong>🔄 Recurring:</strong> Until ${booking.recurringEndDate}</p>`
+                : '';
+
+            const detailHtml = `
+                <p><strong>Date:</strong> ${booking.date}</p>
+                <p><strong>Vehicle:</strong> ${booking.car}</p>
+                <p><strong>Time:</strong> ${booking.startTime} - ${booking.endTime}</p>
+                <p><strong>Purpose:</strong> <span class="booking-purpose-badge" style="background: ${getPurposeColor(booking.purpose)}; color: white; padding: 4px 12px; border-radius: 12px;">${booking.purpose}</span></p>
+                <p><strong>User:</strong> ${booking.user}</p>
+                ${recurringInfo}
+            `;
+
+            document.getElementById('detailContent').innerHTML = detailHtml;
+            document.getElementById('detailModal').style.display = 'block';
+        };
+
+        function getPurposeColor(purpose) {
+            const colors = {
+                'Commuting': '#FF9800',
+                'Business': '#2196F3',
+                'Personal': '#4CAF50',
+                'Guest': '#757575',
+                'Other': '#9C27B0'
+            };
+            return colors[purpose] || '#757575';
+        }
+
+        window.editBooking = function() {
+            if (!currentBooking) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Booking';
+            document.getElementById('bookingId').value = currentBooking.bookingId;
+            document.getElementById('isEditMode').value = 'true';
+            document.getElementById('bookingDate').value = currentBooking.date;
+            document.getElementById('bookingCar').value = currentBooking.car;
+            populateTimeOptions();
+            document.getElementById('bookingStartTime').value = currentBooking.startTime;
+            document.getElementById('bookingEndTime').value = currentBooking.endTime;
+            document.getElementById('bookingPurpose').value = currentBooking.purpose;
+            document.getElementById('bookingUser').value = currentBooking.user;
+            
+            const recurringCheckbox = document.getElementById('recurringCheckbox');
+            recurringCheckbox.checked = false;
+            recurringCheckbox.disabled = true;
+            document.getElementById('recurringOptions').classList.remove('active');
+
+            closeDetailModal();
+            document.getElementById('bookingModal').style.display = 'block';
+        };
+
+     window.deleteBooking = function() {
+            if (!currentBooking) return;
+
+            // 繰り返し予約の場合は選択肢を表示
+            if (currentBooking.isRecurring) {
+                const choice = confirm(
+                    '繰り返し予約の削除方法を選択してください:\n\n' +
+                    'OK = この予定のみ削除\n' +
+                    'キャンセル = すべての繰り返し予定を削除'
+                );
+
+                if (choice) {
+                    // この予定のみ削除
+                    deleteBooking_single();
+                } else {
+                    // すべての繰り返し予定を削除
+                    deleteBooking_all();
+                }
+            } else {
+                // 通常の予約は確認後削除
+                if (confirm('Are you sure you want to delete this booking?')) {
+                    deleteBooking_single();
+                }
+            }
+        };
+
+        // 単一の予定を削除
+        function deleteBooking_single() {
+            const bookingRef = ref(database, `bookings/${currentBooking.date}/${currentBooking.bookingId}`);
+            remove(bookingRef)
+                .then(() => {
+                    closeDetailModal();
+                    alert('予約を削除しました');
+                })
+                .catch((error) => {
+                    alert('Error deleting booking: ' + error.message);
+                });
+        }
+
+        // すべての繰り返し予定を削除
+        async function deleteBooking_all() {
+            if (!confirm(`${currentBooking.user}さんの${currentBooking.car}の繰り返し予定をすべて削除しますか？`)) {
+                return;
+            }
+
+            try {
+                const bookingsRef = ref(database, 'bookings');
+                const snapshot = await get(bookingsRef);
+                const allBookingsData = snapshot.val() || {};
+                
+                let deleteCount = 0;
+                const deletePromises = [];
+
+                // 同じタイムスタンプの予約を探して削除
+                for (const date in allBookingsData) {
+                    for (const bookingId in allBookingsData[date]) {
+                        const booking = allBookingsData[date][bookingId];
+                        
+                        // 同じ繰り返しグループ（タイムスタンプが同じ）を探す
+                        if (booking.timestamp === currentBooking.timestamp &&
+                            booking.car === currentBooking.car &&
+                            booking.user === currentBooking.user) {
+                            
+                            const deleteRef = ref(database, `bookings/${date}/${bookingId}`);
+                            deletePromises.push(remove(deleteRef));
+                            deleteCount++;
+                        }
+                    }
+                }
+
+                await Promise.all(deletePromises);
+                closeDetailModal();
+                alert(`${deleteCount}件の繰り返し予約を削除しました`);
+                
+            } catch (error) {
+                alert('Error deleting recurring bookings: ' + error.message);
+            }
+        }
+
+        window.onclick = function(event) {
+            const bookingModal = document.getElementById('bookingModal');
+            const detailModal = document.getElementById('detailModal');
+            if (event.target === bookingModal) {
+                closeModal();
+            }
+            if (event.target === detailModal) {
+                closeDetailModal();
+            }
+        };
+
+        function loadBookings() {
+            const bookingsRef = ref(database, 'bookings');
+            onValue(bookingsRef, (snapshot) => {
+                allBookings = snapshot.val() || {};
+                renderSchedule();
+            }, (error) => {
+                console.error('Error loading bookings:', error);
+                document.getElementById('scheduleBody').innerHTML = 
+                    '<tr><td colspan="7" class="loading" style="color: red;">Error loading data. Please check your connection.</td></tr>';
+            });
+        }
+
+        // Initialize
+        updateDateDisplay();
+        populateTimeOptions();
+        loadBookings();
+        loadDefaultDrivers();
+        loadDriverOverrides();
+        setupDriverInputs();
+
+        console.log('✅ Mobile-optimized app initialized successfully!');
+        console.log('📱 主な変更点:');
+        console.log('  ① ヘッダーを大幅に圧縮（画面の約1割）');
+        console.log('  ② 文字サイズとセルサイズを縮小');
+        console.log('  ③ スケジューラを画面の大半に表示');
+        console.log('  ④ PC表示時は元のサイズを維持');
+        console.log('📊 Display: 1-hour intervals (24 rows)');
+        console.log('⏱️  Input: 15-minute intervals (96 options)');
+        console.log('🖱️  Drag selection enabled');
+        console.log('📌 Header fixed on scroll');
+        console.log('📏 Bookings merged with rowspan');
+        console.log('👤 Driver names: Default + Date override system');
+        console.log('🎨 Purpose colors: Commuting/Business/Personal/Guest/Other');
+        console.log('🔄 Recurring bookings: Weekly pattern support');
+        console.log('📱 Pinch-to-zoom enabled for mobile');
+        console.log('⏰ Auto-scroll to 8:00 AM on load');
+    </script>
+</body>
+</html>
